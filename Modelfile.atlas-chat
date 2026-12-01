@@ -1,0 +1,19 @@
+FROM ./Atlas-Chat-9B.Q4_K_M.gguf
+
+# Format de conversation Gemma 2 (Atlas-Chat est basé sur Gemma 2).
+# Gemma n'a pas de rôle "system" : on le place au début du premier message utilisateur.
+TEMPLATE """{{- $system := "" }}
+{{- range $i, $m := .Messages }}
+{{- if eq $m.Role "system" }}{{ $system = $m.Content }}
+{{- else if eq $m.Role "user" }}<start_of_turn>user
+{{ if $system }}{{ $system }}
+
+{{ $system = "" }}{{ end }}{{ $m.Content }}<end_of_turn>
+{{ else if eq $m.Role "assistant" }}<start_of_turn>model
+{{ $m.Content }}<end_of_turn>
+{{ end }}
+{{- end }}<start_of_turn>model
+"""
+
+PARAMETER stop "<end_of_turn>"
+PARAMETER stop "<start_of_turn>"

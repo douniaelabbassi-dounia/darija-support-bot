@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dar Assist — Chat</title>
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; background: #f4f6f8; }
+    .chat { max-width: 640px; margin: 0 auto; height: 100vh; display: flex; flex-direction: column; background: #fff; }
+    header { padding: 16px; background: #0f766e; color: #fff; font-weight: 600; }
+    #messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+    .msg { max-width: 80%; padding: 10px 14px; border-radius: 14px; white-space: pre-wrap; unicode-bidi: plaintext; }
+    .user { align-self: flex-end; background: #0f766e; color: #fff; }
+    .bot { align-self: flex-start; background: #e5e7eb; }
+    form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid #e5e7eb; }
+    input { flex: 1; padding: 10px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 16px; unicode-bidi: plaintext; }
+    button { padding: 10px 16px; border: 0; border-radius: 10px; background: #0f766e; color: #fff; font-size: 16px; }
+    .user mark { background: #fde68a; color: #111; border-radius: 4px; padding: 0 2px; }
+    .xai { align-self: flex-end; max-width: 80%; font-size: 13px; color: #374151; background: #f9fafb;
+           border: 1px solid #e5e7eb; border-radius: 10px; padding: 6px 10px; }
+    .xai b { text-transform: capitalize; }
+    .handoff { align-self: stretch; text-align: center; font-size: 13px; font-weight: 600;
+               background: #fee2e2; color: #991b1b; border-radius: 10px; padding: 8px; }
+  </style>
+</head>
+<body>
+  <div class="chat">
+    <header>Dar Assist — Service client (darija · français · العربية)</header>
+    <div id="messages">
+      <div class="msg bot">Salam ! Kifach n9der n3awnek ? / Bonjour, comment puis-je vous aider ?</div>
+    </div>
+    <form id="form">
+      <input id="input" placeholder="Ktb message dyalek…" autocomplete="off" dir="auto">
+      <button>Envoyer</button>
+    </form>
+  </div>
+  <script>
+    const history = [];
+    const box = document.getElementById("messages");
+    const input = document.getElementById("input");
+
+    function add(text, who) {
+      const div = document.createElement("div");
+      div.className = "msg " + who;
+      div.dir = "auto";
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+      return div;
+    }
+
+    const EMOJI = { "colère": "😠", "tristesse": "😢", "peur": "😨", "joie": "😊", "neutre": "😐" };
+
+    // Surligne les mots qui ont justifié l'émotion (construit en DOM, sans innerHTML).
+    function highlight(div, text, words) {
+      if (!words.length) return;
+      const escaped = words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+      const parts = text.split(new RegExp("(" + escaped.join("|") + ")", "gi"));
+      div.textContent = "";
+      for (const part of parts) {
+        const isWord = words.some(w => w.toLowerCase() === part.toLowerCase());
+        div.appendChild(isWord ? Object.assign(document.createElement("mark"), { textContent: part })
+                               : document.createTextNode(part));
+      }
+    }
+
+    function showEmotion(userDiv, text, emo) {
+      highlight(userDiv, text, emo.evidence);
+      const info = document.createElement("div");
+      info.className = "xai";
+      let status = "";
+      if (emo.verified === true) status = " · ✓ explication vérifiée (sans ces mots : " + emo.emotion_without_evidence + ")";
+      else if (emo.verified === false) status = " · ⚠ explication incomplète (sans ces mots : encore " + emo.emotion_without_evidence + ")";
+      info.append(EMOJI[emo.emotion] + " ", Object.assign(document.createElement("b"), { textContent: emo.emotion }), status);
+      box.insertBefore(info, userDiv.nextSibling);
+      if (emo.escalate) {
+        const h = document.createElement("div");
+        h.className = "handoff";
+        h.textContent = "🚨 Conversation transmise à un conseiller humain";
+        box.insertBefore(h, info.nextSibling);
+      }
+    }
+
+    document.getElementById("form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+      const userDiv = add(text, "user");
+      history.push({ role: "user", content: text });
+      const waiting = add("…", "bot");
+      try {
+        const res = await fetch("/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ messages: history }),
+        });
+        const data = await res.json();
+        const reply = res.ok ? data.reply : "Erreur : " + data.detail;
+        waiting.textContent = reply;
+        if (res.ok && data.emotion) showEmotion(userDiv, text, data.emotion);
+        if (res.ok) history.push({ role: "assistant", content: reply });
+      } catch (err) {
+        waiting.textContent = "Erreur de connexion au serveur.";
+      }
+    });
+  </script>
+</body>
+</html>

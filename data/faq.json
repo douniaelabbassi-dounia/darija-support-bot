@@ -1,0 +1,38 @@
+{
+  "company": "Dar Assist",
+  "description": "Entreprise fictive d'assistance à domicile pour personnes âgées, à Rabat (exemple de démonstration).",
+  "faq": [
+    {
+      "question": "Quels sont vos horaires ?",
+      "answer": "Notre service client est disponible du lundi au samedi, de 8h à 20h. Les interventions d'urgence sont assurées 24h/24, 7j/7."
+    },
+    {
+      "question": "Quelles zones couvrez-vous ?",
+      "answer": "Nous intervenons à Rabat, Salé et Témara."
+    },
+    {
+      "question": "Quels services proposez-vous ?",
+      "answer": "Aide à domicile, accompagnement aux rendez-vous médicaux, livraison de médicaments, location de matériel médical (concentrateurs d'oxygène, lits médicalisés) et visites de compagnie."
+    },
+    {
+      "question": "Combien coûte une visite ?",
+      "answer": "Une visite d'aide à domicile de 2 heures coûte 250 DH. Des forfaits mensuels sont disponibles à partir de 2 500 DH."
+    },
+    {
+      "question": "Comment réserver ?",
+      "answer": "Vous pouvez réserver par téléphone, par WhatsApp ou directement ici dans le chat. Une réservation doit être faite au moins 24h à l'avance, sauf urgence."
+    },
+    {
+      "question": "Comment annuler une réservation ?",
+      "answer": "L'annulation est gratuite jusqu'à 12h avant l'intervention. Après ce délai, 50 % du montant est facturé."
+    },
+    {
+      "question": "Quels moyens de paiement acceptez-vous ?",
+      "answer": "Espèces, carte bancaire, virement et paiement mobile."
+    },
+    {
+      "question": "Le personnel est-il qualifié ?",
+      "answer": "Oui, tous nos intervenants sont formés aux premiers secours et à l'accompagnement des personnes âgées."
+    }
+  ]
+}
